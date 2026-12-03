@@ -400,9 +400,20 @@ const bk=document.querySelector("#bookSheet .panel");
 const unembed=()=>{bk.classList.remove("embedding");$("#bEmbed").hidden=true;$("#bFrame").removeAttribute("src");document.querySelector("#bookSheet .bkbody").hidden=false};
 // Skip past the policies graphic Acuity shows at the top (it stays on the Acuity page itself).
 const skipTo=w=>{const img=Math.min(w-66,638),gap=w<300?283:(img>=500?235:259);return Math.max(0,Math.round(img*4867/1620)+gap-12)};
-const skip=(box,fr)=>{fr.onload=()=>{box.scrollTop=skipTo(box.clientWidth)}};
+// Acuity's embed reports the page height ("sizing:1234") on every step. Pages with the graphic are tall;
+// checkout has no graphic, so it is short: then we go to the top instead.
+const EMB=u=>{const m=String(u).match(/appointment(?:Type=|\/)(\d+)/);return "https://app.acuityscheduling.com/schedule.php?owner=39065571&ref=embedded_csp"+(m?"&appointmentType="+m[1]:"")};
+const FR=new Map();
+const skip=(box,fr)=>{FR.set(fr,{box,h:0,g:null});fr.onload=()=>{const st=FR.get(fr);if(st&&!st.h)box.scrollTop=skipTo(box.clientWidth)}};
+addEventListener("message",e=>{if(!/acuityscheduling\.com$/.test(new URL(e.origin).hostname)||typeof e.data!=="string"||!e.data.startsWith("sizing:"))return;
+ const h=parseInt(e.data.slice(7));if(!h)return;
+ for(const [fr,st] of FR){if(fr.contentWindow!==e.source)continue;
+  fr.style.height=(h+24)+"px";
+  const w=st.box.clientWidth,top=skipTo(w),g=h>Math.max(top+250,1900);
+  if(g!==st.g||(g&&Math.abs(h-st.h)>450))st.box.scrollTop=g?top:0;
+  st.g=g;st.h=h}});
 skip($("#bScroll"),$("#bFrame"));
-$("#bGo").addEventListener("click",e=>{if(!LIVE)return;e.preventDefault();$("#bScroll").scrollTop=0;$("#bFrame").src=$("#bGo").href;document.querySelector("#bookSheet .bkbody").hidden=true;$("#bEmbed").hidden=false;bk.classList.add("embedding")});
+$("#bGo").addEventListener("click",e=>{if(!LIVE)return;e.preventDefault();$("#bScroll").scrollTop=0;const _s=FR.get($("#bFrame"));if(_s){_s.h=0;_s.g=null}$("#bFrame").style.height="";$("#bFrame").src=EMB($("#bGo").href);document.querySelector("#bookSheet .bkbody").hidden=true;$("#bEmbed").hidden=false;bk.classList.add("embedding")});
 $("#bBack").addEventListener("click",unembed);
 document.querySelector("#bookSheet").addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target.id==="bookSheet")unembed()});
 $("#bTime").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o){B.t=+o.dataset.t;renderB()}});
@@ -414,7 +425,7 @@ const cs=$("#calSheet");
 const EMBED=LIVE;
 $("#calSvc").innerHTML=CAL.map((s,i)=>`<button class="cs" type="button" data-c="${i}" aria-pressed="false"><span>${esc(s.n)}</span><b>${s.p}</b></button>`).join("");
 const pickCal=i=>{const s=CAL[i];cs.querySelectorAll(".cs").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==i));
- $("#calView").innerHTML=EMBED?`<div class="fscroll" style="height:min(70vh,640px)"><iframe src="${s.u}" title="Available times for ${esc(s.n)}" allow="payment *" scrolling="no"></iframe></div>`:`<div class="calcta"><p>Open dates and times for <strong>${esc(s.n)}</strong> are on the next screen.</p><a class="btn primary" href="${s.u}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> See open times</a></div>`;const bx=document.querySelector("#calView .fscroll");if(bx)skip(bx,bx.querySelector("iframe"))};
+ $("#calView").innerHTML=EMBED?`<div class="fscroll" style="height:min(70vh,640px)"><iframe src="${EMB(s.u)}" title="Available times for ${esc(s.n)}" allow="payment *" scrolling="no"></iframe></div>`:`<div class="calcta"><p>Open dates and times for <strong>${esc(s.n)}</strong> are on the next screen.</p><a class="btn primary" href="${s.u}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> See open times</a></div>`;const bx=document.querySelector("#calView .fscroll");if(bx)skip(bx,bx.querySelector("iframe"))};
 $("#calSvc").addEventListener("click",e=>{const b=e.target.closest(".cs");if(b)pickCal(+b.dataset.c)});
 
 const openCal=name=>{open(cs);const i=CAL.findIndex(s=>s.n===name);if(i>-1)pickCal(i);else{cs.querySelectorAll(".cs").forEach(b=>b.setAttribute("aria-pressed","false"));$("#calView").innerHTML=""}};
