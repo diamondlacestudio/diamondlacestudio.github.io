@@ -157,7 +157,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,8,7,.86);backdrop-filt
 .bkgo{display:grid;gap:10px;margin-top:6px}.bkgo .btn{width:100%}
 .bk.embedding{width:min(980px,100%);height:calc(100dvh - 32px);display:flex;flex-direction:column}
 .bkembed{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
-.bkembed iframe{flex:1;width:100%;min-height:480px;border:0;border-radius:14px;background:#fff}
+.fscroll{flex:1;min-height:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:14px;background:#000}
+.fscroll iframe{display:block;width:100%;height:6500px;border:0;background:#000}
 .back{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--gold2);font-size:14px;cursor:pointer}
 /* steps, policies */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
@@ -220,7 +221,7 @@ footer img{width:84px;margin:0 auto 10px}
 .cs b{color:var(--gold2);font-family:Cinzel,serif;white-space:nowrap}
 .cs[aria-pressed=true]{border-color:var(--gold);background:rgba(214,176,98,.14)}
 .calview{margin-top:18px}
-.calview iframe{width:100%;height:min(70vh,640px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.calview .fscroll{border:1px solid var(--line)}
 .calcta{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px;border:1px dashed var(--line);border-radius:14px}
 .calcta p{margin:0;color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:60}
@@ -269,7 +270,7 @@ footer img{width:84px;margin:0 auto 10px}
 <div class="sheet" id="bookSheet" role="dialog" aria-modal="true" aria-labelledby="bTitle"><div class="panel bk">
  <button class="x" type="button" data-close aria-label="Close">×</button>
  <div class="bkhead"><h3 class="foil" id="bTitle"></h3><p id="bSub"></p></div>
- <div class="bkembed" id="bEmbed" hidden><button class="back" type="button" id="bBack">‹ Back to options</button><iframe id="bFrame" title="Book your appointment" allow="payment *" allowpaymentrequest="true"></iframe></div>
+ <div class="bkembed" id="bEmbed" hidden><button class="back" type="button" id="bBack">‹ Back to options</button><div class="fscroll" id="bScroll"><iframe id="bFrame" title="Book your appointment" allow="payment *" allowpaymentrequest="true" scrolling="no"></iframe></div></div>
  <div class="bkbody">
   <div class="bsteps">
    <div class="bstep" id="bStyleWrap"><p class="lbl"><span>1</span>How do you want it styled?</p><div class="opts three" id="bStyle"></div></div>
@@ -397,7 +398,11 @@ $("#bStyle").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o)
 const LIVE=true;
 const bk=document.querySelector("#bookSheet .panel");
 const unembed=()=>{bk.classList.remove("embedding");$("#bEmbed").hidden=true;$("#bFrame").removeAttribute("src");document.querySelector("#bookSheet .bkbody").hidden=false};
-$("#bGo").addEventListener("click",e=>{if(!LIVE)return;e.preventDefault();$("#bFrame").src=$("#bGo").href;document.querySelector("#bookSheet .bkbody").hidden=true;$("#bEmbed").hidden=false;bk.classList.add("embedding")});
+// Skip past the policies graphic Acuity shows at the top (it stays on the Acuity page itself).
+const skipTo=w=>{const img=Math.min(w-66,638),gap=w<300?283:(img>=500?235:259);return Math.max(0,Math.round(img*4867/1620)+gap-12)};
+const skip=(box,fr)=>{fr.onload=()=>{box.scrollTop=skipTo(box.clientWidth)}};
+skip($("#bScroll"),$("#bFrame"));
+$("#bGo").addEventListener("click",e=>{if(!LIVE)return;e.preventDefault();$("#bScroll").scrollTop=0;$("#bFrame").src=$("#bGo").href;document.querySelector("#bookSheet .bkbody").hidden=true;$("#bEmbed").hidden=false;bk.classList.add("embedding")});
 $("#bBack").addEventListener("click",unembed);
 document.querySelector("#bookSheet").addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target.id==="bookSheet")unembed()});
 $("#bTime").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o){B.t=+o.dataset.t;renderB()}});
@@ -409,8 +414,9 @@ const cs=$("#calSheet");
 const EMBED=LIVE;
 $("#calSvc").innerHTML=CAL.map((s,i)=>`<button class="cs" type="button" data-c="${i}" aria-pressed="false"><span>${esc(s.n)}</span><b>${s.p}</b></button>`).join("");
 const pickCal=i=>{const s=CAL[i];cs.querySelectorAll(".cs").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c==i));
- $("#calView").innerHTML=EMBED?`<iframe src="${s.u}" title="Available times for ${esc(s.n)}" allow="payment *"></iframe>`:`<div class="calcta"><p>Open dates and times for <strong>${esc(s.n)}</strong> are on the next screen.</p><a class="btn primary" href="${s.u}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> See open times</a></div>`};
+ $("#calView").innerHTML=EMBED?`<div class="fscroll" style="height:min(70vh,640px)"><iframe src="${s.u}" title="Available times for ${esc(s.n)}" allow="payment *" scrolling="no"></iframe></div>`:`<div class="calcta"><p>Open dates and times for <strong>${esc(s.n)}</strong> are on the next screen.</p><a class="btn primary" href="${s.u}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> See open times</a></div>`;const bx=document.querySelector("#calView .fscroll");if(bx)skip(bx,bx.querySelector("iframe"))};
 $("#calSvc").addEventListener("click",e=>{const b=e.target.closest(".cs");if(b)pickCal(+b.dataset.c)});
+
 const openCal=name=>{open(cs);const i=CAL.findIndex(s=>s.n===name);if(i>-1)pickCal(i);else{cs.querySelectorAll(".cs").forEach(b=>b.setAttribute("aria-pressed","false"));$("#calView").innerHTML=""}};
 // sticky bar appears after the hero
 const bar=document.querySelector(".bar");const bio=new IntersectionObserver(([en])=>bar.classList.toggle("show",!en.isIntersecting));bio.observe(document.querySelector(".hero"));
