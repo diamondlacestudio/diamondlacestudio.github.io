@@ -241,6 +241,7 @@ h2.foil.in,.final .script.foil.in{animation:shine 2.6s cubic-bezier(.3,.6,.3,1) 
 .ticker{will-change:transform;-webkit-animation:glide 34s linear infinite;animation:glide 34s linear infinite}
 @-webkit-keyframes glide{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(calc(-50% - 22px),0,0)}}
 @keyframes glide{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-50% - 22px),0,0)}}
+.vidtile canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* now booking banner */
 .nowbook{display:flex;justify-content:center;align-items:center;gap:12px;padding:9px 16px;background:var(--foil);color:#1a1205;font:600 12.5px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .nowbook i{font-style:normal;font-size:9px}
@@ -561,8 +562,39 @@ const FAQ=[["How much is the deposit?", "A $20 non-refundable deposit secures yo
   mag.innerHTML="";items.forEach((it,i)=>{if(typeof it==="string"){mag.insertAdjacentHTML("beforeend",vt(+it[1],"look big"))}else{if(i%10===0)it.classList.add("big");mag.appendChild(it)}});
   const reel=$("#reel"),half=reel.children.length/2,kids=[...reel.children];
   [[3,3],[8,4],[12,5]].forEach(([pos,vi])=>{kids[pos].insertAdjacentHTML("beforebegin",vt(vi,"rc"));kids[pos+half].insertAdjacentHTML("beforebegin",vt(vi,"rc"))});
-  const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.15});
-  document.querySelectorAll(".vidtile video").forEach(v=>{v.muted=true;vio.observe(v)});
+  // Instagram/TikTok's built-in browsers on iPhone won't play videos inside a page (they pop them
+  // full screen). There, we draw the video frames ourselves onto a canvas, so it plays in the tile.
+  const IOS=/iPhone|iPod/.test(navigator.userAgent), _mq=matchMedia("(-webkit-video-playable-inline)");
+  const INAPP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat/i.test(navigator.userAgent);
+  const NOINLINE=IOS&&(_mq.media!=="not all"?!_mq.matches:INAPP);
+  const CANVAS=(NOINLINE||/[?&]canvasvid/.test(location.search))&&"VideoDecoder" in window;
+  if(!CANVAS){
+   const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.15});
+   document.querySelectorAll(".vidtile video").forEach(v=>{v.muted=true;vio.observe(v)});
+  }else{
+   const libp=new Promise((res,rej)=>{if(window.MP4Box)return res();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});libp.catch(()=>{});
+   const cache={};
+   const demux=url=>cache[url]||(cache[url]=Promise.all([libp,fetch(url).then(r=>r.arrayBuffer())]).then(([,buf])=>new Promise((res,rej)=>{
+    const f=MP4Box.createFile();let tr;const chunks=[];f.onError=rej;
+    f.onReady=info=>{tr=info.videoTracks[0];f.setExtractionOptions(tr.id,null,{nbSamples:1e9});f.start()};
+    f.onSamples=(id,u,ss)=>{for(const x of ss)chunks.push({type:x.is_sync?"key":"delta",ts:1e6*x.cts/x.timescale,dur:1e6*x.duration/x.timescale,data:x.data});
+     if(chunks.length>=tr.nb_samples){let desc;for(const e of f.getTrackById(tr.id).mdia.minf.stbl.stsd.entries){const bx=e.avcC||e.hvcC;if(bx){const ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN);bx.write(ds);desc=new Uint8Array(ds.buffer,8)}}
+      res({codec:tr.codec,w:tr.video.width,h:tr.video.height,desc,chunks,len:chunks.reduce((m,c)=>Math.max(m,c.ts+c.dur),0)})}};
+    buf.fileStart=0;f.appendBuffer(buf);f.flush()})));
+   const player=(fig,url)=>{
+    const v=fig.querySelector("video"),c=document.createElement("canvas");c.className="vcanvas";fig.insertBefore(c,v);v.remove();
+    const g=c.getContext("2d");let d,dec,i=0,lap=0,q=[],on=false,t0=0,stop=0,raf=0,dead=false;
+    const fallback=()=>{if(dead)return;dead=true;on=false;cancelAnimationFrame(raf);try{dec&&dec.close()}catch(e){}c.replaceWith(v);v.muted=true;v.play().catch(()=>{})};
+    const feed=()=>{while(on&&dec&&dec.state==="configured"&&dec.decodeQueueSize+q.length<10){const k=d.chunks[i];dec.decode(new EncodedVideoChunk({type:k.type,timestamp:k.ts+lap*d.len,duration:k.dur,data:k.data}));if(++i>=d.chunks.length){i=0;lap++}}};
+    const tick=()=>{if(!on)return;const now=(performance.now()-t0)*1000;let shown=null;while(q.length&&q[0].timestamp<=now){if(shown)shown.close();shown=q.shift()}
+     if(shown){g.drawImage(shown,0,0,c.width,c.height);shown.close()}feed();raf=requestAnimationFrame(tick)};
+    const go=async()=>{if(on)return;on=true;if(dead)return;if(!d){try{d=await demux(url);const ok=await VideoDecoder.isConfigSupported({codec:d.codec,description:d.desc,codedWidth:d.w,codedHeight:d.h});if(!ok.supported)throw 0}catch(e){return fallback()}c.width=d.w;c.height=d.h;
+      try{dec=new VideoDecoder({output:fr=>q.push(fr),error:fallback});dec.configure({codec:d.codec,description:d.desc,codedWidth:d.w,codedHeight:d.h,optimizeForLatency:true})}catch(e){return fallback()}t0=performance.now()}
+     else t0+=performance.now()-stop;feed();raf=requestAnimationFrame(tick)};
+    const halt=()=>{if(!on)return;on=false;stop=performance.now();cancelAnimationFrame(raf)};
+    new IntersectionObserver(es=>es.forEach(en=>en.isIntersecting?go():halt()),{threshold:.15}).observe(fig)};
+   document.querySelectorAll(".vidtile").forEach(fig=>{const v=fig.querySelector("video");if(v)player(fig,v.getAttribute("src"))});
+  }
  }}
 
 // ---- extras ----
