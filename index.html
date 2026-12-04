@@ -81,7 +81,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,8,7,.86);backdrop-filt
 @media(prefers-reduced-motion:reduce){.track{animation:none}.reel{overflow-x:auto}html{scroll-behavior:auto}}
 .ribbon{border-block:1px solid rgba(214,180,100,.25);background:#0c0b09;overflow:hidden}
 .ticker{display:flex;gap:44px;padding:15px 0;width:max-content;animation:glide 34s linear infinite;font-family:Cinzel,serif;font-size:15px;color:var(--gold)}
-@keyframes glide{to{transform:translateX(calc(-50% - 22px))}}
 .ticker span{display:flex;align-items:center;gap:44px;white-space:nowrap}
 .ticker span::after{content:"◆";font-size:9px;color:var(--gold2)}
 /* services */
@@ -237,6 +236,12 @@ footer img{width:84px;margin:0 auto 10px}
 h2.foil,.final .script.foil{background:linear-gradient(110deg,#a8822f 0%,#e2c272 18%,#fff3c4 25%,#e2c272 32%,#b8903c 50%,#e2c272 68%,#fff3c4 75%,#e2c272 82%,#a8822f 100%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text}
 h2.foil.in,.final .script.foil.in{animation:shine 2.6s cubic-bezier(.3,.6,.3,1) .2s both}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+/* gold text strip: always visible, moves on its own */
+.ribbon{position:relative;z-index:1}
+.ticker{will-change:transform;-webkit-animation:glide 34s linear infinite;animation:glide 34s linear infinite}
+@-webkit-keyframes glide{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(calc(-50% - 22px),0,0)}}
+@keyframes glide{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-50% - 22px),0,0)}}
+.vidtile{cursor:pointer}
 /* now booking banner */
 .nowbook{display:flex;justify-content:center;align-items:center;gap:12px;padding:9px 16px;background:var(--foil);color:#1a1205;font:600 12.5px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .nowbook i{font-style:normal;font-size:9px}
@@ -330,7 +335,7 @@ body.lg-c .hero h1{font-size:clamp(40px,9.5vw,64px);line-height:1.08;margin-top:
  <p class="hint">Swipe through the latest installs</p>
  <div style="height:clamp(36px,5vw,56px)"></div>
 </section>
-<div class="ribbon" aria-hidden="true"><div class="ticker" id="ticker"></div></div>
+<div class="ribbon" aria-hidden="true"><div class="ticker" id="ticker"><span>Bleached knots</span><span>Plucked hairlines</span><span>Seamless melts</span><span>Custom styling</span><span>Braid downs</span><span>Curls &amp; restyles</span><span>Bleached knots</span><span>Plucked hairlines</span><span>Seamless melts</span><span>Custom styling</span><span>Braid downs</span><span>Curls &amp; restyles</span></div></div>
 <section class="band" id="services"><div class="wrap">
  <h2 class="foil">Services</h2><div class="seam"><svg class="gem" viewBox="0 0 24 20" aria-hidden="true"><path d="M5 1h14l4 6-11 12L1 7z M1 7h22 M8 1l-2 6 6 12 6-12-2-6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
  <p class="lede">Every install is customized to you. Pick your service, add any extras, and lock in your spot with a $20 deposit.</p>
@@ -415,7 +420,7 @@ tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)show(b.d
 $("#addons").innerHTML=D.addons.map(a=>`<div><dt>${esc(a[0])}${a[1]?`<small>${esc(a[1])}</small>`:""}</dt><dd>${a[2]}</dd></div>`).join("");
 $("#steps").innerHTML=D.steps.map(s=>`<div class="step"><svg class="gem" viewBox="0 0 24 20" aria-hidden="true"><path d="M5 1h14l4 6-11 12L1 7z M1 7h22 M8 1l-2 6 6 12 6-12-2-6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("");
 $("#pol").innerHTML=D.pol.map((p,i)=>`<details${i===0?" open":""}><summary>${esc(p[0])}</summary><div class="pb">${p[2]?`<ul>${p[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:p[1].map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`).join("");
-const run=["Bleached knots","Plucked hairlines","Seamless melts","Custom styling","Braid downs","Curls & restyles"].map(w=>`<span>${w}</span>`).join("");$("#ticker").innerHTML=run+run;
+const run=["Bleached knots","Plucked hairlines","Seamless melts","Custom styling","Braid downs","Curls & restyles"].map(w=>`<span>${w}</span>`).join("");if(!$("#ticker").children.length)$("#ticker").innerHTML=run+run;
 let r="";for(let i=0;i<44;i++){const a=Math.PI*2*i/44,r1=i%2?95:70,r2=i%2?210:285;r+=`<line x1="${(300+r1*Math.cos(a)).toFixed(1)}" y1="${(300+r1*Math.sin(a)).toFixed(1)}" x2="${(300+r2*Math.cos(a)).toFixed(1)}" y2="${(300+r2*Math.sin(a)).toFixed(1)}"/>`}
 $("#rays").innerHTML=`<defs><radialGradient id="rf"><stop offset=".2" stop-color="#e6c77e" stop-opacity=".5"/><stop offset="1" stop-color="#e6c77e" stop-opacity="0"/></radialGradient></defs><g stroke="url(#rf)" stroke-width="1.2">${r}</g><circle cx="300" cy="300" r="240" fill="none" stroke="#c9a55a" stroke-opacity=".22" stroke-dasharray="2 7"/>`;
 // reel (native scroller with gentle auto-glide) + lookbook
@@ -533,6 +538,7 @@ const menu=$("#menu"),links=$("#links");
 menu.addEventListener("click",()=>{const o=links.classList.toggle("open");menu.setAttribute("aria-expanded",o)});
 links.addEventListener("click",e=>{if(e.target.closest("a,button")){links.classList.remove("open");menu.setAttribute("aria-expanded",false)}});
 
+const POSTERS=["v/p1.jpg", "v/p2.jpg", "v/p3.jpg", "v/p4.jpg", "v/p5.jpg", "v/p6.jpg"];
 const LOGO_STYLE="ab";
 let VIDS=["v/v1.mp4", "v/v2.mp4", "v/v3.mp4", "v/v4.mp4", "v/v5.mp4", "v/v6.mp4"];
 if(!LIVE&&window.__VIDB64)VIDS=__VIDB64.map(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'video/mp4'})));
@@ -547,7 +553,7 @@ const FAQ=[["How much is the deposit?", "A $20 non-refundable deposit secures yo
 // video tiles mixed in with the photos (VIDS = real clips; demo shows marked stand-ins)
 {const real=VIDS.length>0, demo=!LIVE&&!real;
  const stand=(set)=>`<div class="stand">${set.map((k,j)=>`<img src="${IMG[k]}" alt=""${j?"":' class="on"'}>`).join("")}</div>`;
- const vt=(i,cls)=>real?`<figure class="${cls} vidtile"><video src="${VIDS[i%VIDS.length]}" muted autoplay loop playsinline preload="metadata" aria-label="Install video"></video><span class="vbadge" aria-hidden="true">▶</span></figure>`
+ const vt=(i,cls)=>real?`<figure class="${cls} vidtile"><video src="${VIDS[i%VIDS.length]}"${LIVE?` poster="${POSTERS[i%POSTERS.length]}"`:""} muted loop playsinline webkit-playsinline preload="metadata" aria-label="Install video"></video><span class="vbadge" aria-hidden="true">▶</span></figure>`
    :`<figure class="${cls} vidtile"><span class="demo-pill">Your video here</span>${stand(SETS[i%SETS.length])}<span class="vbadge" aria-hidden="true">▶</span></figure>`;
  const SETS=[["h1","h3","h5"],["h6","h7","h8"],["h10","h11","h2"],["g2","g4","p2"]];
  if(real||demo){
@@ -556,8 +562,16 @@ const FAQ=[["How much is the deposit?", "A $20 non-refundable deposit secures yo
   mag.innerHTML="";items.forEach((it,i)=>{if(typeof it==="string"){mag.insertAdjacentHTML("beforeend",vt(+it[1],"look big"))}else{if(i%10===0)it.classList.add("big");mag.appendChild(it)}});
   const reel=$("#reel"),half=reel.children.length/2,kids=[...reel.children];
   [[3,3],[8,4],[12,5]].forEach(([pos,vi])=>{kids[pos].insertAdjacentHTML("beforebegin",vt(vi,"rc"));kids[pos+half].insertAdjacentHTML("beforebegin",vt(vi,"rc"))});
-  const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.15});
-  document.querySelectorAll(".vidtile video").forEach(v=>{v.muted=true;vio.observe(v)});
+  // In-app browsers (Instagram, TikTok, Facebook...) often can't play videos inside the page and
+  // pop them full screen instead, so there we only show the still frame unless someone taps.
+  const INAPP=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\//i.test(navigator.userAgent);
+  let auto=!INAPP, tapped=null;
+  const vids=[...document.querySelectorAll(".vidtile video")];
+  const vio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&auto){v.play().catch(()=>{})}else if(!en.isIntersecting&&v!==tapped)v.pause()}),{threshold:.15});
+  vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");vio.observe(v);
+   // if the phone tries to open a video full screen on its own, close it and stop autoplaying
+   v.addEventListener("webkitbeginfullscreen",()=>{if(tapped===v)return;auto=false;try{v.webkitExitFullscreen()}catch(e){}vids.forEach(x=>x.pause())});
+   v.closest(".vidtile").addEventListener("click",()=>{tapped=v;v.muted=true;v.paused?v.play().catch(()=>{}):v.pause()})});
  }}
 
 // ---- extras ----
