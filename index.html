@@ -75,9 +75,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,8,7,.86);backdrop-filt
 @media(prefers-reduced-motion:reduce){.track{animation:none}.reel{overflow-x:auto}html{scroll-behavior:auto}}
 .ribbon{border-block:1px solid rgba(214,180,100,.25);background:#0c0b09;overflow:hidden}
 .ticker{display:flex;gap:44px;padding:15px 0;width:max-content;animation:glide 34s linear infinite;font-family:Cinzel,serif;font-size:15px;color:var(--gold)}
+@keyframes glide{to{transform:translateX(calc(-50% - 22px))}}
 .ticker span{display:flex;align-items:center;gap:44px;white-space:nowrap}
 .ticker span::after{content:"◆";font-size:9px;color:var(--gold2)}
-@media(prefers-reduced-motion:reduce){.ticker{animation:none}}
 /* services */
 .tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:34px auto 30px}
 .tab{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 14px Montserrat,sans-serif;cursor:pointer}
@@ -330,15 +330,16 @@ const rc=(l,i,dup)=>`<figure class="rc"${dup?' aria-hidden="true"':''}><img src=
 const reel=$("#reel");
 reel.innerHTML=reelSet.map((l,i)=>rc(l,i)).join("")+reelSet.map((l,i)=>rc(l,i,1)).join("");
 const half=()=>reel.scrollWidth/2;
-let idle=0,last=performance.now(),moved=false;
-const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let idle=0,last=performance.now(),moved=false,pos=null;
 const hold=(ms=2600)=>{idle=performance.now()+ms};
 const loop=t=>{const dt=t-last;last=t;
- if(!still&&t>idle&&!document.hidden)reel.scrollLeft+=dt*.035;
- if(reel.scrollLeft>=half())reel.scrollLeft-=half();else if(reel.scrollLeft<=0&&t<idle)reel.scrollLeft+=half();
+ // iPhones round scrollLeft to whole pixels, so keep our own exact position and write it each frame
+ if(pos===null||Math.abs(reel.scrollLeft-pos)>2)pos=reel.scrollLeft;
+ if(t>idle&&!document.hidden){pos+=Math.min(dt,50)*.035;if(pos>=half())pos-=half();reel.scrollLeft=pos}
+ else if(reel.scrollLeft>=half())reel.scrollLeft-=half();else if(reel.scrollLeft<=0&&t<idle)reel.scrollLeft+=half();
  requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
-["pointerenter","touchstart","wheel","focusin"].forEach(ev=>reel.addEventListener(ev,()=>hold(ev==="pointerenter"?60000:2600),{passive:true}));
+["pointerenter","touchstart","wheel","focusin"].forEach(ev=>reel.addEventListener(ev,e=>hold(ev==="pointerenter"&&e.pointerType==="mouse"?60000:2600),{passive:true}));
 reel.addEventListener("pointerleave",()=>hold(800));
 let dx=null,sl=0;
 reel.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;dx=e.clientX;sl=reel.scrollLeft;moved=false;reel.classList.add("drag")});
