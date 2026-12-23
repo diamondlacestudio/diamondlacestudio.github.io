@@ -329,7 +329,7 @@ body.lg-c .hero h1{font-size:clamp(40px,9.5vw,64px);line-height:1.08;margin-top:
   <span class="logowrap"><img data-i="logo" alt="Diamond Lace Studio"></span>
   <p class="loc">Luxury lace installs · Gainesville, FL</p>
   <h1 class="foil">Where lace meets luxury</h1>
-  <div class="cta"><a class="btn primary" href="#services">Book your install</a><button class="btn ghost" type="button" data-cal><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> Check availability</button></div>
+  <div class="cta"><a class="btn primary" href="#services">Book your install</a><a class="btn ghost" href="#services"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg> Check availability</a></div>
  </div></div>
  <div class="reelbox"><button class="rarrow l" type="button" id="rPrev" aria-label="Previous installs">‹</button><div class="reel" id="reel" tabindex="0" aria-label="Recent installs. Swipe to browse."></div><button class="rarrow r" type="button" id="rNext" aria-label="Next installs">›</button></div>
  <p class="hint">Swipe through the latest installs</p>
@@ -414,7 +414,7 @@ const cents=s=>+s.replace(/[^0-9.]/g,"");
 // services
 const tabs=$("#tabs"),box=$("#svc");
 const show=k=>{tabs.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.k===k));
- box.innerHTML=D.svc[k].map(s=>`<article class="card">${s.tag?`<span class="cay">${esc(s.tag)}</span>`:""}<h3>${esc(s.n)}</h3><div class="price"><b>${s.p}</b>${s.dep?`<small>$${s.dep} deposit to book</small>`:""}</div><p>${esc(s.d)}</p><ul>${s.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="acts"><a class="btn primary" href="#services" data-pick="${esc(s.n)}">Book</a><button class="btn ghost icon" type="button" data-cal="${esc(s.n)}" aria-label="Check availability for ${esc(s.n)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2" stroke-width="2"/></svg></button></div></article>`).join("")};
+ box.innerHTML=D.svc[k].map(s=>`<article class="card">${s.tag?`<span class="cay">${esc(s.tag)}</span>`:""}<h3>${esc(s.n)}</h3><div class="price"><b>${s.p}</b>${s.dep?`<small>$${s.dep} deposit to book</small>`:""}</div><p>${esc(s.d)}</p><ul>${s.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="acts"><a class="btn primary" href="#services" data-pick="${esc(s.n)}">Book</a></div></article>`).join("")};
 tabs.innerHTML=Object.keys(D.svc).map(k=>`<button class="tab" role="tab" type="button" data-k="${k}">${k}</button>`).join("");
 tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)show(b.dataset.k)});show("New Wig Install");
 $("#addons").innerHTML=D.addons.map(a=>`<div><dt>${esc(a[0])}${a[1]?`<small>${esc(a[1])}</small>`:""}</dt><dd>${a[2]}</dd></div>`).join("");
