@@ -646,7 +646,7 @@ document.addEventListener("click",e=>{
 
 // appointment builder
 const ALERT_I='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg>';
-const STY=[["Straight or deep wave","Included · no curling needed",0],["Curls","+$10",10],["Pinned curls","+$20 · pins provided",20]];
+const STY=[["Straight or deep wave","Included",0],["Curls","+$10",10],["Pinned curls","+$20 · pins provided",20]];
 const STYLED=new Set(["Wig included install","Wig included install + braid down","Install (without braid down)","Install + braid down","Re-install (without braid down)","Re-install + braid down","Touch-up + restyle"]);
 const CLEANOK=new Set(["Install (without braid down)","Install + braid down","Re-install (without braid down)","Re-install + braid down"]);
 const TIME=[["Regular hours","Included",0],["Squeeze-in","+$30 · short notice or unavailable time",30],["After hours","+$40 · before 8AM or after 11PM",40]];
@@ -821,7 +821,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("#hideNw")&&$("#hideNw").addEventListener("click",e=>{const on=document.body.classList.toggle("nolabels");e.target.textContent=on?"Show labels":"Hide labels"});
 const idxOf=n=>CAL.findIndex(x=>x.n===n);
-const styleList=s=>s.wig?[["Straight","Included · body wave wig, styled straight",0],STY[1],STY[2]]:STY;
+const styleList=s=>s.wig?[["Straight","Included · body wave wig, styled straight",0],STY[1],STY[2]]:[["Straight or deep wave","Included · no curling needed",0],STY[1],STY[2]];
 const priceOf=(s,st,cl,t)=>{const stys=styleList(s);let p=cents(s.p)+(STYLED.has(s.n)&&st?stys[st][2]:0)+(cl?15:0)+(t?TIME[t][2]:0);return p+1.5};
 const money=v=>"$"+(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,"");
 
