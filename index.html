@@ -654,7 +654,7 @@ const COMBO={"Install (without braid down)|0|0|1": "https://diamondlacestudioboo
 let B={s:0,st:0,cl:false,t:0};
 const renderB=()=>{
  const s=CAL[B.s],styled=STYLED.has(s.n),cleanOk=CLEANOK.has(s.n);
- const stys=s.wig?[["Straight","Included · body wave wig, styled straight",0],STY[1],STY[2]]:STY;
+ const stys=s.wig?[["Straight","Included",0],STY[1],STY[2]]:STY;
  if(s.wig&&B.t===1)B.t=0;
  const dueNow=s.dep+1.5;
  if(!styled)B.st=0;else if(B.st>=stys.length)B.st=stys.length-1;
